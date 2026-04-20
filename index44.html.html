@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Geografi by Pak Geo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --orange-main: #FF8C00;
+            --orange-light: #FFA500;
+            --dark-geo: #2c3e50;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            overflow-x: hidden;
+        }
+
+        /* --- HALAMAN LOGIN --- */
+        #login-screen {
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--orange-main), #d35400);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            text-align: center;
+        }
+        .login-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .login-box input {
+            padding: 12px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            text-align: center;
+            width: 200px;
+        }
+
+        .login-box button {
+            padding: 12px 25px;
+            background: var(--dark-geo);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* --- NAVBAR & TOMBOL KEMBALI --- */
+        .navbar {
+            background: var(--dark-geo);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .btn-back {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        /* --- BERANDA & ANIMASI --- */
+        #home-screen { display: none; }
+        
+        .hero {
+            background: var(--orange-main);
+            padding: 60px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animasi Anak Belajar Sederhana */
+        .animasi-geo {
+            font-size: 100px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 40px 5%;
+        }
+
+        .menu-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--orange-main);
+        }
+
+        .menu-card:hover { transform: scale(1.05); background: var(--orange-light); color: white; }
+        .menu-card i { font-size: 40px; margin-bottom: 15px; }
+
+        /* --- MODAL / SUB-MENU --- */
+        .page-content {
+            display: none;
+            padding: 40px 5%;
+            min-height: 80vh;
+            background: var(--orange-light);
+            background-image: url('https://www.transparenttextures.com/patterns/world-map.png');
+        }
+
+        .list-link {
+            background: white;
+            margin: 10px 0;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: var(--dark-geo);
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* --- KALKULATOR --- */
+        .calculator {
+            max-width: 320px;
+            margin: 0 auto;
+            background: #333;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        #calc-display {
+            width: 100%;
+            height: 60px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: right;
+            padding: 10px;
+            box-sizing: border-box;
+            border: none;
+        }
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .calc-btn {
+            padding: 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-num { background: white; color: black; }
+        .btn-op { background: black; color: white; }
+        .btn-clear { background: #ff4d4d; color: white; grid-column: span 2; }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>GEOGRAFI BY PAK GEO</h1>
+            <p>Masukkan Kode Akses untuk Masuk:</p>
+            <input type="password" id="pass-code" placeholder="Kode 8 Digit">
+            <br>
+            <button onclick="checkLogin()">Masuk <i class="fas fa-sign-in-alt"></i></button>
+        </div>
+    </div>
+
+    <div id="home-screen">
+        <nav class="navbar">
+            <div class="logo"><b>PAK GEO APP</b></div>
+            <button class="btn-back" onclick="showHome()">KEMBALI <i class="fas fa-undo"></i></button>
+        </nav>
+
+        <div id="landing-page">
+            <div class="hero">
+                <div class="animasi-geo">
+                    <i class="fas fa-user-graduate"></i>
+                    <i class="fas fa-globe-asia"></i>
+                </div>
+                <h1>Selamat Datang di Beranda Pak Geo</h1>
+                <p>Belajar Geografi jadi lebih asyik dan interaktif!</p>
+            </div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="openPage('pilihan1')">
+                    <i class="fas fa-calculator"></i>
+                    <h3>Pilihan 1</h3>
+                    <p>Kalkulator Geografi Lengkap</p>
+                </div>
+                <div class="menu-card" onclick="openPage('pilihan2')">
+                    <i class="fas fa-book"></i>
+                    <h3>Pilihan 2</h3>
+                    <p>Rumus-Rumus Geografi</p>
+                </div>
+                <div class="menu-card" onclick="openPage('pilihan3')">
+                    <i class="fas fa-sync"></i>
+                    <h3>Pilihan 3</h3>
+                    <p>Siklus-Siklus Geografi</p>
+                </div>
+                <div class="menu-card" onclick="openPage('pilihan4')">
+                    <i class="fas fa-layer-group"></i>
+                    <h3>Pilihan 4</h3>
+                    <p>5 Materi Dasar Geografi</p>
+                </div>
+                <div class="menu-card" onclick="openPage('pilihan5')">
+                    <i class="fas fa-school"></i>
+                    <h3>Pilihan 5</h3>
+                    <p>Pembelajaran SMA (X, XI, XII)</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="pilihan1" class="page-content">
+            <h2 style="text-align: center;">Kalkulator Geografi</h2>
+            <div class="calculator">
+                <input type="text" id="calc-display" disabled>
+                <div class="calc-buttons">
+                    <button class="calc-btn btn-clear" onclick="clearCalc()">HAPUS</button>
+                    <button class="calc-btn btn-op" onclick="calcInput('**2')">x²</button>
+                    <button class="calc-btn btn-op" onclick="calcInput('**')">^</button>
+                    
+                    <button class="calc-btn btn-num" onclick="calcInput('7')">7</button>
+                    <button class="calc-btn btn-num" onclick="calcInput('8')">8</button>
+                    <button class="calc-btn btn-num" onclick="calcInput('9')">9</button>
+                    <button class="calc-btn btn-op" onclick="calcInput('/')">÷</button>
+
+                    <button class="calc-btn btn-num" onclick="calcInput('4')">4</button>
+                    <button class="calc-btn btn-num" onclick="calcInput('5')">5</button>
+                    <button class="calc-btn btn-num" onclick="calcInput('6')">6</button>
+                    <button class="calc-btn btn-op" onclick="calcInput('*')">×</button>
+
+                    <button class="calc-btn btn-num" onclick="calcInput('1')">1</button>
+                    <button class="calc-btn btn-num" onclick="calcInput('2')">2</button>
+                    <button class="calc-btn btn-num" onclick="calcInput('3')">3</button>
+                    <button class="calc-btn btn-op" onclick="calcInput('-')">-</button>
+
+                    <button class="calc-btn btn-num" onclick="calcInput('0')">0</button>
+                    <button class="calc-btn btn-num" onclick="calcInput('.')">.</button>
+                    <button class="calc-btn btn-op" style="background: green;" onclick="calculate()">=</button>
+                    <button class="calc-btn btn-op" onclick="calcInput('+')">+</button>
+                    
+                    <button class="calc-btn btn-op" style="grid-column: span 4;" onclick="calcSqrt()">AKAR KUADRAT (√)</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="pilihan2" class="page-content">
+            <h2>Rumus-Rumus Geografi</h2>
+            <a href="https://www.gramedia.com/literasi/teori-titik-henti/" target="_blank" class="list-link">Rumus Titik Henti <i class="fas fa-external-link-alt"></i></a>
+            <a href="https://dinargeo.co.id/blog/kontur-interval/" target="_blank" class="list-link">Rumus Kontur Interval Peta <i class="fas fa-external-link-alt"></i></a>
+            <a href="https://www.zenius.net/blog/menghitung-rumus-skala-pada-peta/" target="_blank" class="list-link">Rumus Skala & Jarak Peta <i class="fas fa-external-link-alt"></i></a>
+            <a href="https://bloggeografi.id/2011/08/15/membaca-peta-3/" target="_blank" class="list-link">Rumus Skala Garis Astronomis <i class="fas fa-external-link-alt"></i></a>
+        </div>
+
+        <div id="pilihan3" class="page-content">
+            <h2>Siklus-Siklus Geografi</h2>
+            <a href="https://budaya.jogjaprov.go.id/berita/detail/1554-siklus-air-definisi-proses-dan-jenis-siklus-air" target="_blank" class="list-link">Siklus Air & Iklim Dunia <i class="fas fa-tint"></i></a>
+            <a href="https://akupintar.id/info-pintar/-/blogs/memahami-siklus-batuan-dan-penjelasannya" target="_blank" class="list-link">Siklus Batuan <i class="fas fa-mountain"></i></a>
+            <a href="https://www.un-redd.org/sites/default/files/2021-09/Cergam_Siklus_Karbon%20%2841363%29.pdf" target="_blank" class="list-link">Siklus Karbon <i class="fas fa-leaf"></i></a>
+            <a href="https://id.wikipedia.org/wiki/Siklus_nitrogen" target="_blank" class="list-link">Siklus Nitrogen <i class="fas fa-atom"></i></a>
+            <a href="https://www.zenius.net/blog/siklus-fosfor/" target="_blank" class="list-link">Siklus Fosfor <i class="fas fa-vial"></i></a>
+        </div>
+
+        <div id="pilihan4" class="page-content">
+            <h2>5 Materi Dasar Geografi</h2>
+            <a href="https://youtu.be/wfVDj-x0YTE" target="_blank" class="list-link">Hidrosfer <i class="fab fa-youtube" style="color:red;"></i></a>
+            <a href="https://youtu.be/dLRkG9f0pf4" target="_blank" class="list-link">Antroposfer <i class="fab fa-youtube" style="color:red;"></i></a>
+            <a href="https://youtu.be/75QQXQMlASg" target="_blank" class="list-link">Biosfer <i class="fab fa-youtube" style="color:red;"></i></a>
+            <a href="https://youtu.be/UFEtgNYnYGs" target="_blank" class="list-link">Lithosfer <i class="fab fa-youtube" style="color:red;"></i></a>
+            <a href="https://youtu.be/tyq4G69eNmU" target="_blank" class="list-link">Atmosfer <i class="fab fa-youtube" style="color:red;"></i></a>
+        </div>
+        <div id="pilihan5" class="page-content">
+            <h2>Pembelajaran Geografi SMA</h2>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;">
+                <button onclick="showKelas('kelasX')" style="padding: 10px 20px; cursor: pointer;">Kelas X</button>
+                <button onclick="showKelas('kelasXI')" style="padding: 10px 20px; cursor: pointer;">Kelas XI</button>
+                <button onclick="showKelas('kelasXII')" style="padding: 10px 20px; cursor: pointer;">Kelas XII</button>
+            </div>
+
+            <div id="kelasX" class="kelas-div" style="display: none;">
+                <h3>Materi Kelas X</h3>
+                <a href="https://youtu.be/NEwEcdkISSQ" target="_blank" class="list-link">1. Pengetahuan Dasar Geografi</a>
+                <a href="https://youtu.be/8_yyFbw9R_g" target="_blank" class="list-link">2. Penelitian Geografi</a>
+                <a href="https://youtu.be/6Sju3Ek_0OY" target="_blank" class="list-link">3. Dinamika Lithosfer</a>
+                <a href="https://youtu.be/kVdE-6l7_CA" target="_blank" class="list-link">4. Dinamika Hidrosfer</a>
+                <a href="https://youtu.be/hm7N4uQV8Fw" target="_blank" class="list-link">5. Dinamika Atmosfer</a>
+            </div>
+
+            <div id="kelasXI" class="kelas-div" style="display: none;">
+                <h3>Materi Kelas XI</h3>
+                <a href="https://youtu.be/Oax-TxpUHWM" target="_blank" class="list-link">1. Posisi Strategis Indonesia</a>
+                <a href="https://youtu.be/1G8cAqwRYR8" target="_blank" class="list-link">2. Flora Fauna</a>
+                <a href="https://youtu.be/mQalBz1Yznk" target="_blank" class="list-link">3. Pengelolaan SDA</a>
+                <a href="https://youtu.be/oJH8o6XjLFc" target="_blank" class="list-link">4. Ketahanan Pangan</a>
+                <a href="https://youtu.be/VEHeTXPlYmw" target="_blank" class="list-link">5. Dinamika Kependudukan</a>
+                <a href="https://www.youtube.com/live/sqk2Dm35NXE" target="_blank" class="list-link">6. Keragaman Budaya</a>
+                <a href="https://youtu.be/LvMjoXyI_84" target="_blank" class="list-link">7. Mitigasi Bencana</a>
+            </div>
+
+            <div id="kelasXII" class="kelas-div" style="display: none;">
+                <h3>Materi Kelas XII</h3>
+                <a href="https://youtu.be/KbYcKPzXS0Q" target="_blank" class="list-link">1. Interaksi Desa & Kota</a>
+                <a href="https://youtu.be/N2pJsgv9sQ8" target="_blank" class="list-link">2. Pemanfaatan Peta & SIG</a>
+                <a href="https://youtu.be/TZJlFbKp7Gk" target="_blank" class="list-link">3. Kerjasama Negara Maju & Berkembang</a>
+            </div>
+        </div>
+
+    </div>
+    <script>
+        // LOGIN CHECK
+        function checkLogin() {
+            const pass = document.getElementById('pass-code').value;
+            if(pass === "01092007") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('home-screen').style.display = 'block';
+            } else {
+                alert("Kode Salah! Silahkan coba lagi.");
+            }
+        }
+
+        // NAVIGATION
+        function openPage(id) {
+            document.getElementById('landing-page').style.display = 'none';
+            const pages = document.getElementsByClassName('page-content');
+            for(let p of pages) { p.style.display = 'none'; }
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function showHome() {
+            document.getElementById('landing-page').style.display = 'block';
+            const pages = document.getElementsByClassName('page-content');
+            for(let p of pages) { p.style.display = 'none'; }
+        }
+        function showKelas(id) {
+            const kelas = document.getElementsByClassName('kelas-div');
+            for(let k of kelas) { k.style.display = 'none'; }
+            document.getElementById(id).style.display = 'block';
+        }
+
+        // CALCULATOR LOGIC
+        let calcDisplay = document.getElementById('calc-display');
+        
+        function calcInput(val) {
+            calcDisplay.value += val;
+        }
+
+        function clearCalc() {
+            calcDisplay.value = '';
+        }
+
+        function calculate() {
+            try {
+                calcDisplay.value = eval(calcDisplay.value);
+            } catch {
+                alert("Input Error");
+            }
+        }
+
+        function calcSqrt() {
+            calcDisplay.value = Math.sqrt(eval(calcDisplay.value));
+        }
+    </script>
+</body>
+</html>
